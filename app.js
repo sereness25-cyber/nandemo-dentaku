@@ -174,7 +174,7 @@ const back = () => {
   draw();
 };
 const clearC = () => { if (C.toks.length) { C.toks = []; } else { C.memo = ''; } C.edit = null; C.done = false; draw(); };
-const addHist = h => { ST.hist.push({ ...h, t: Date.now() }); if (ST.hist.length > 300) ST.hist.splice(0, ST.hist.length - 300); save(); renderHist(); };
+const addHist = h => { ST.seenTip = true; ST.hist.push({ ...h, t: Date.now() }); if (ST.hist.length > 300) ST.hist.splice(0, ST.hist.length - 300); save(); renderHist(); };
 const setRes = r => { C.toks = [{ t: 'n', v: raw(r) }]; C.done = true; C.memo = ''; C.lastRes = r; C.edit = null; };
 const equal = () => {
   C.edit = null; const t = trimEnd(C.toks); if (!t.length) return;
@@ -220,16 +220,26 @@ const draw = () => {
   const t = trimEnd(C.toks), v = t.length > 1 ? evalT(t) : NaN;
   $('#prev').textContent = !C.done && Number.isFinite(v) ? '= ' + fmt(v) : '';
   const len = ex.textContent.length; ex.style.fontSize = (len <= 9 ? 54 : len <= 12 ? 44 : len <= 18 ? 34 : len <= 28 ? 28 : 23) + 'px';
-  ex.classList.toggle('done', C.done);
+  ex.classList.toggle('done', C.done); $('#hist').style.visibility = C.done && ST.hist.length ? 'hidden' : '';
   $('#cKey').textContent = C.toks.length ? 'C' : 'AC';
   ST.c = { toks: C.toks, memo: C.memo, done: C.done, last: C.lastRes }; save();
   requestAnimationFrame(() => { const tp = $('#tape'); tp.scrollTop = tp.scrollHeight; });
 };
+const hiHtml = (h, i) => `<div class="hi" data-h="${i}">${h.m ? `<em>${esc(h.m)}</em>` : ''}<span>${esc(h.e)}</span><b>= ${fmt(h.r)}</b></div>`;
+// 上には「ひとつ前の計算」だけをうすく出す。ぜんぶは「履歴」ボタンから
 const renderHist = () => {
-  const n0 = Math.max(0, ST.hist.length - 80);
-  $('#hist').innerHTML = ST.hist.slice(n0).map((h, j) => `<div class="hi" data-h="${n0 + j}">${h.m ? `<em>${esc(h.m)}</em>` : ''}<span>${esc(h.e)}</span><b>= ${fmt(h.r)}</b></div>`).join('') || '<p class="hint0">計算した式がここに残ります。<br>タップで答えを使う・長押しでメニュー<br>式の数字をタップすると、その数字だけ打ち直せます</p>';
-  requestAnimationFrame(() => { const tp = $('#tape'); tp.scrollTop = tp.scrollHeight; });
+  const n = ST.hist.length;
+  $('#hist').innerHTML = n ? hiHtml(ST.hist[n - 1], n - 1) : (ST.seenTip ? '' : '<p class="hint0">式の数字をタップすると、その数字だけ打ち直せます。<br>計算したものは「履歴」ボタンで見られます</p>');
+  $('#bar [data-b=hist]').textContent = n ? `履歴 ${n}` : '履歴';
 };
+const histSheet = () => {
+  const n = ST.hist.length;
+  openSheet(`<div class="sh">履歴</div>${n ? `<p class="note" style="text-align:center;margin:-6px 0 10px">タップで答えを使う・長押しでメニュー</p><div class="hlist">${ST.hist.map((h, i) => hiHtml(h, i)).reverse().join('')}</div><div class="row2"><button class="btn sub" data-a="cp">ぜんぶコピー</button><button class="btn sub" data-a="clr" style="color:var(--bad)">ぜんぶ消す</button></div>` : '<p class="empty">まだ計算していません</p>'}`, {
+    cp: () => { closeSheet(); copy(ST.hist.map(h => `${h.m ? h.m + ': ' : ''}${h.e} = ${fmt(h.r)}`).join('\n')); },
+    clr: () => actions('履歴をすべて消しますか？', [{ n: '消す', danger: true, f: () => { ST.hist = []; save(); renderHist(); } }]),
+  });
+};
+lp(sheet, '.hlist .hi', el => histMenu(+el.dataset.h), el => { const h = ST.hist[+el.dataset.h]; if (!h) return; closeSheet(); useNum(h.r); toast('答えを使います: ' + fmt(h.r)); });
 $('#pad').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) key(b.dataset.k); });
 let editHinted = false;
 lp($('#tape'), '.hi, .tn, #expr', el => {
@@ -253,10 +263,7 @@ $('#bar').addEventListener('click', async e => {
   if (b.dataset.k) return key(b.dataset.k);
   if (b.dataset.b === 'memo') { const m = await ask('この計算に名前をつける', C.memo, '例: ランチ代'); if (m != null) { C.memo = m.trim(); draw(); } }
   if (b.dataset.b === 'copy') { const v = curVal(); v == null ? toast('コピーする数字がありません') : copy(raw(v)); }
-  if (b.dataset.b === 'hist') actions('履歴', [
-    { n: '履歴をすべてコピー', f: () => copy(ST.hist.map(h => `${h.m ? h.m + ': ' : ''}${h.e} = ${fmt(h.r)}`).join('\n') || '(なし)') },
-    { n: '履歴をすべて消す', danger: true, f: () => actions('履歴をすべて消しますか？', [{ n: '消す', danger: true, f: () => { ST.hist = []; save(); renderHist(); } }]) },
-  ]);
+  if (b.dataset.b === 'hist') histSheet();
 });
 // 便利ボタン
 const disc = p => applyFn(`${fmt(p)}%引き`, v => (Number.isInteger(v) ? Math.floor(clean(v * (100 - p) / 100)) : v * (100 - p) / 100));
