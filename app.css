@@ -2,12 +2,12 @@
 @media (prefers-color-scheme: light){:root{--bg:#f4f3f0;--card:#fff;--key:#fff;--key2:#e7e5e0;--tx:#1d1d22;--sub:#74747d;--line:#e3e1dc;--ok:#1f9d4c;--bad:#d93a4a}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;overscroll-behavior:none}
-body{height:100dvh;overflow:hidden}
+body{height:var(--H,100dvh);overflow:hidden}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation;padding:0}
 input,textarea,select{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:17px;width:100%;outline:none;-webkit-appearance:none;appearance:none}
 input[type=date],input[type=time]{min-height:46px}
 input:focus,textarea:focus,select:focus{border-color:var(--ac)}
-#app{position:fixed;inset:0 0 calc(var(--nav) + var(--sb)) 0;padding-top:env(safe-area-inset-top)}
+#app{position:fixed;left:0;right:0;top:0;height:calc(var(--H,100dvh) - var(--nav) - var(--sb));padding-top:env(safe-area-inset-top)}
 .view{display:none;height:100%;overflow:auto}
 .view.on{display:flex;flex-direction:column}
 
@@ -43,7 +43,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--ac)}
 #pad .fn{background:var(--key2);font-size:22px}
 #pad .eq{background:var(--ac);color:var(--acT);font-size:32px}
 
-nav{position:fixed;left:0;right:0;bottom:0;height:calc(var(--nav) + var(--sb));padding-bottom:var(--sb);display:flex;background:var(--card);border-top:1px solid var(--line);z-index:10}
+nav{position:fixed;left:0;right:0;top:calc(var(--H,100dvh) - var(--nav) - var(--sb));height:calc(var(--nav) + var(--sb));padding-bottom:var(--sb);display:flex;background:var(--card);border-top:1px solid var(--line);z-index:10}
 nav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;color:var(--sub)}
 nav button svg{width:24px;height:24px}
 nav button.on{color:var(--ac)}
@@ -93,7 +93,7 @@ nav button.on{color:var(--ac)}
 .tcard i{position:absolute;top:8px;right:10px;color:var(--ac);font-style:normal}
 .empty{color:var(--sub);text-align:center;padding:24px 0;font-size:14px;margin:0}
 
-#panel{position:fixed;inset:0;z-index:20;background:var(--bg);display:none;flex-direction:column;padding-top:env(safe-area-inset-top)}
+#panel{position:fixed;left:0;right:0;top:0;height:var(--H,100dvh);z-index:20;background:var(--bg);display:none;flex-direction:column;padding-top:env(safe-area-inset-top)}
 #panel.on{display:flex}
 #panel header{display:flex;align-items:center;gap:6px;padding:6px 8px;border-bottom:1px solid var(--line)}
 #panel header h2{flex:1;font-size:18px;margin:0}
@@ -129,7 +129,7 @@ summary{color:var(--ac);font-size:14px;cursor:pointer}
 .reset{margin-top:18px;color:var(--sub);font-size:14px;padding:10px;width:100%}
 
 /* シート */
-#sheetBg{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.45);display:none;align-items:flex-end}
+#sheetBg{position:fixed;left:0;right:0;top:0;height:var(--H,100dvh);z-index:40;background:rgba(0,0,0,.45);display:none;align-items:flex-end}
 #sheetBg.on{display:flex}
 #sheet{width:100%;max-height:82vh;overflow:auto;background:var(--card);border-radius:20px 20px 0 0;padding:14px 16px calc(16px + var(--sb))}
 .sh{font-weight:700;font-size:16px;margin:4px 0 12px;text-align:center}

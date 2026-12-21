@@ -574,5 +574,12 @@ const setTab = t => {
 };
 $('#nav').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) setTab(b.dataset.tab); });
 
+// ホーム画面から開いたとき、iPhoneで下に すき間ができるのを防ぐ(画面の本当の高さに合わせる)
+const fitH = () => {
+  const sa = navigator.standalone || matchMedia('(display-mode: standalone)').matches, port = innerHeight > innerWidth;
+  const H = sa && port && screen.height > innerHeight && screen.height - innerHeight < 160 && !(obT) ? screen.height : innerHeight;
+  document.documentElement.style.setProperty('--H', H + 'px');
+};
+fitH(); addEventListener('resize', fitH); addEventListener('orientationchange', () => setTimeout(fitH, 300));
 renderChips(); renderHist(); draw(); setTab(ST.tab || 'calc');
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
