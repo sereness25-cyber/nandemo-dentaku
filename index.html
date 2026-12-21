@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="なんでも電卓">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#121318">
+<title>なんでも電卓</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main id="app">
+  <!-- 電卓 -->
+  <section id="vCalc" class="view on">
+    <div id="tape"><div id="hist"></div><div id="cur"><div id="memoLbl"></div><div id="expr"></div><div id="prev"></div></div></div>
+    <div id="bar"><button data-b="memo">名前</button><button data-b="copy">コピー</button><button data-b="hist">履歴</button><button id="bs" data-k="⌫" aria-label="1文字消す">⌫</button></div>
+    <div id="chips"></div>
+    <div id="pad">
+      <button class="fn" data-k="C" id="cKey">AC</button><button class="fn" data-k="()">( )</button><button class="fn" data-k="%">%</button><button class="op" data-k="÷">÷</button>
+      <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button class="op" data-k="×">×</button>
+      <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button class="op" data-k="−">−</button>
+      <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button class="op" data-k="+">+</button>
+      <button data-k="0">0</button><button data-k="00">00</button><button data-k=".">.</button><button class="eq" data-k="=">=</button>
+    </div>
+  </section>
+  <!-- メモ計算 -->
+  <section id="vMemo" class="view"></section>
+  <!-- ツール -->
+  <section id="vTools" class="view">
+    <div class="tsearch"><input id="tq" type="search" placeholder="さがす(例: 割り勘、坪、ローン)" autocomplete="off"></div>
+    <div id="tlist"></div>
+  </section>
+</main>
+
+<nav id="nav">
+  <button data-tab="calc" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8 7h8M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></svg>電卓</button>
+  <button data-tab="memo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 10h7M9 14h7M9 18h4"/></svg>メモ計算</button>
+  <button data-tab="tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>ツール</button>
+</nav>
+
+<section id="panel"><header><button data-a="back" aria-label="もどる">‹</button><h2 id="pTitle"></h2><button id="pFav" data-a="fav" aria-label="よく使うに入れる">☆</button></header><div id="pBody"></div></section>
+<div id="sheetBg"><div id="sheet"></div></div>
+<div id="ops"><button data-c="+">+</button><button data-c="−">−</button><button data-c="×">×</button><button data-c="÷">÷</button><button data-c="(">(</button><button data-c=")">)</button><button data-c="万">万</button><button class="done" data-c="done">完了</button></div>
+<div id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
